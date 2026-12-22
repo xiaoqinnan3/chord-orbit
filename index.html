@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#050714" />
+  <meta name="description" content="星弦织光 Chord Orbit — 一款物理划弦弹射与实时五声音阶合成结合的创意网页小游戏" />
+  <title>星弦织光 · Chord Orbit</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Full-bleed interactive game canvas -->
+    <canvas id="gameCanvas" aria-label="星弦织光游戏画布：拖拽绘制发光琴弦反弹光子"></canvas>
+
+    <!-- Top HUD -->
+    <header class="hud-top" aria-label="游戏状态栏">
+      <div class="hud-group hud-left">
+        <button id="btnHome" class="pill-btn brand-pill" type="button" title="返回标题与模式选择">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span class="brand-text">星弦织光</span>
+        </button>
+
+        <div class="status-pill" id="stagePill">
+          <span class="status-label" id="modeBadge">星图 01/12</span>
+          <strong class="status-title" id="levelName">初鸣</strong>
+        </div>
+      </div>
+
+      <div class="hud-group hud-center">
+        <div class="meter-pill" id="progressPill" title="星环共鸣进度">
+          <span class="meter-label" id="progressLabel">共鸣</span>
+          <div class="meter-track" aria-hidden="true">
+            <div class="meter-fill" id="progressFill"></div>
+          </div>
+          <span class="meter-value" id="progressText">0/6</span>
+        </div>
+
+        <div class="slots-pill" id="stringSlotsPill" title="可用光弦槽位（超出将替换最早的光弦）">
+          <span class="slots-label">光弦</span>
+          <div class="slots-dots" id="stringSlotsDots" aria-live="polite"></div>
+        </div>
+
+        <div class="score-pill" id="scorePill">
+          <span class="score-label" id="scoreLabel">连击</span>
+          <strong class="score-value" id="scoreValue">x0</strong>
+        </div>
+      </div>
+
+      <div class="hud-group hud-right">
+        <button id="btnClear" class="icon-btn" type="button" title="清空光弦 (C)" aria-label="清空所有光弦">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/>
+          </svg>
+        </button>
+        <button id="btnRestart" class="icon-btn" type="button" title="重开本局 (R)" aria-label="重新开始当前关卡">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>
+          </svg>
+        </button>
+        <button id="btnPause" class="icon-btn" type="button" title="暂停或继续 (Space)" aria-label="暂停游戏">
+          <svg id="iconPause" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>
+          </svg>
+          <svg id="iconPlay" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <polygon points="6 4 20 12 6 20 6 4"/>
+          </svg>
+        </button>
+        <button id="btnSound" class="icon-btn" type="button" title="开关音效 (M)" aria-label="关闭音效">
+          <svg id="iconSoundOn" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>
+          </svg>
+          <svg id="iconSoundOff" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+        </button>
+        <button id="btnLevels" class="pill-btn" type="button" title="选择关卡">星图</button>
+        <button id="btnHelp" class="icon-btn" type="button" title="玩法说明" aria-label="查看玩法说明">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Bottom floating hint / endless lives bar -->
+    <div class="hud-bottom" aria-live="polite">
+      <div id="endlessLives" class="lives-pill" hidden>
+        <span class="lives-label">护盾</span>
+        <div id="livesDots" class="lives-dots"></div>
+      </div>
+      <p id="hintBanner" class="hint-banner">按住并拖动屏幕拉出光弦，把流光弹进目标星环</p>
+    </div>
+
+    <!-- Landing / Start Overlay (subtle floating glass card over live animated starfield) -->
+    <section id="titleOverlay" class="title-overlay" aria-label="开始界面">
+      <div class="title-card">
+        <div class="eyebrow">WEB AUDIO × PHYSICS SANDBOX</div>
+        <h1 class="game-title">星弦织光 <span>CHORD ORBIT</span></h1>
+        <p class="game-subtitle">
+          在深空中一笔划出弹性光弦，用物理折射引导流光点亮星环。<br />
+          弦越短音越高、弹力越强——每一次反弹都是一段即兴五声和弦。
+        </p>
+
+        <div class="title-actions">
+          <button id="btnStartCampaign" class="primary-btn" type="button">
+            <span>开始星图之旅</span>
+            <small id="campaignProgressTag">12 关递增机制</small>
+          </button>
+          <button id="btnStartEndless" class="secondary-btn" type="button">
+            <span>无尽交响模式</span>
+            <small id="endlessBestTag">最高分 0</small>
+          </button>
+        </div>
+
+        <div class="title-features">
+          <div class="feat">
+            <span class="feat-swatch swatch-gold"></span>
+            <div><strong>短弦高音</strong><small>弹射加速 + 清脆高音</small></div>
+          </div>
+          <div class="feat">
+            <span class="feat-swatch swatch-cyan"></span>
+            <div><strong>中弦平衡</strong><small>精准折射 + 纯净中音</small></div>
+          </div>
+          <div class="feat">
+            <span class="feat-swatch swatch-violet"></span>
+            <div><strong>长弦缓震</strong><small>柔和减速 + 深沉低音</small></div>
+          </div>
+        </div>
+
+        <p class="title-footnote">支持鼠标 / 触屏拖拽划弦 · 右键或轻点单根光弦可拆除 · 建议开启声音体验</p>
+      </div>
+    </section>
+
+    <!-- Native Modal Dialog: Level Select -->
+    <dialog id="levelsDialog" class="game-dialog" closedby="any" aria-labelledby="levelsDialogTitle">
+      <div class="dialog-header">
+        <div>
+          <p class="dialog-eyebrow">STAR MAP</p>
+          <h2 id="levelsDialogTitle">星图关卡选择</h2>
+        </div>
+        <button class="close-btn" type="button" data-close-dialog="levelsDialog" aria-label="关闭关卡选择">✕</button>
+      </div>
+      <div class="levels-summary">
+        <span id="starsSummary">已获得 0 / 36 ★</span>
+        <button id="btnSwitchEndless" class="inline-link-btn" type="button">切换到无尽交响模式 →</button>
+      </div>
+      <div id="levelsGrid" class="levels-grid"></div>
+    </dialog>
+
+    <!-- Native Modal Dialog: Help & Mechanics -->
+    <dialog id="helpDialog" class="game-dialog" closedby="any" aria-labelledby="helpDialogTitle">
+      <div class="dialog-header">
+        <div>
+          <p class="dialog-eyebrow">HOW TO PLAY</p>
+          <h2 id="helpDialogTitle">操作与机制说明</h2>
+        </div>
+        <button class="close-btn" type="button" data-close-dialog="helpDialog" aria-label="关闭说明">✕</button>
+      </div>
+      <div class="help-content">
+        <div class="help-block">
+          <h3>基础操作</h3>
+          <ul>
+            <li><strong>划出光弦</strong>：在星空中按住鼠标或手指拖动并松开，即可拉出一条发光弹性光弦。</li>
+            <li><strong>精准控速与音高</strong>：<strong>短弦</strong>（金青色）弹力更强、音调清脆；<strong>长弦</strong>（紫蓝色）柔和减速、音调低沉。</li>
+            <li><strong>调整光弦</strong>：超出最大弦数时会自动替换最早的一根；<strong>右键点击</strong>（或轻点）某根光弦可单独拆除。</li>
+            <li><strong>快捷键</strong>：<code>C</code> 清空光弦 · <code>R</code> 重开 · <code>Space</code> 暂停 · <code>M</code> 静音。</li>
+          </ul>
+        </div>
+        <div class="help-block">
+          <h3>星海机关</h3>
+          <div class="legend-grid">
+            <div class="legend-item"><span class="dot dot-cyan"></span><div><strong>共鸣星环</strong><p>引导同色光子射入蓄满能量即可点亮。</p></div></div>
+            <div class="legend-item"><span class="dot dot-prism"></span><div><strong>染色棱镜</strong><p>光子穿过棱镜会被染成对应频谱颜色。</p></div></div>
+            <div class="legend-item"><span class="dot dot-well"></span><div><strong>黑洞引力源</strong><p>弯曲周边光子轨道，但中心视界会吞噬光子。</p></div></div>
+            <div class="legend-item"><span class="dot dot-portal"></span><div><strong>星际虫洞</strong><p>成对折跃门，光子从一端进入另一端射出。</p></div></div>
+            <div class="legend-item"><span class="dot dot-mirror"></span><div><strong>银晶反射壁</strong><p>自带弹性的永久反射面，适合触发连锁弹射。</p></div></div>
+            <div class="legend-item"><span class="dot dot-wall"></span><div><strong>暗晶屏障</strong><p>吸收光子的实心障碍（部分关卡会周期移动）。</p></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <button class="primary-btn compact" type="button" data-close-dialog="helpDialog">开始演奏</button>
+      </div>
+    </dialog>
+
+    <!-- Native Modal Dialog: Level Victory -->
+    <dialog id="victoryDialog" class="game-dialog result-dialog" closedby="any" aria-labelledby="victoryTitle">
+      <div class="result-badge" id="victoryBadge">RESONANCE COMPLETE</div>
+      <h2 id="victoryTitle">星环共鸣完成！</h2>
+      <p id="victorySub" class="result-sub"></p>
+      <div id="victoryStars" class="stars-row" aria-label="关卡星级"></div>
+      <div class="stats-row">
+        <div class="stat-box"><span>使用光弦</span><strong id="statStrings">0</strong></div>
+        <div class="stat-box"><span>耗时</span><strong id="statTime">0.0s</strong></div>
+        <div class="stat-box"><span>最高连击</span><strong id="statCombo">0</strong></div>
+      </div>
+      <div class="dialog-footer dual">
+        <button id="btnVictoryReplay" class="secondary-btn compact" type="button">再试一次</button>
+        <button id="btnVictoryNext" class="primary-btn compact" type="button">下一星图 →</button>
+      </div>
+    </dialog>
+
+    <!-- Native Modal Dialog: Endless Game Over -->
+    <dialog id="endlessOverDialog" class="game-dialog result-dialog" closedby="any" aria-labelledby="endlessOverTitle">
+      <div class="result-badge magenta">SYMPHONY FINALE</div>
+      <h2 id="endlessOverTitle">交响落幕</h2>
+      <p id="endlessOverSub" class="result-sub">你的光弦在深空留下了动人的回响</p>
+      <div class="stats-row">
+        <div class="stat-box"><span>本局得分</span><strong id="endlessScoreStat">0</strong></div>
+        <div class="stat-box"><span>历史最高</span><strong id="endlessBestStat">0</strong></div>
+        <div class="stat-box"><span>点亮星环</span><strong id="endlessRingsStat">0</strong></div>
+      </div>
+      <div class="dialog-footer dual">
+        <button id="btnEndlessHome" class="secondary-btn compact" type="button">返回星图</button>
+        <button id="btnEndlessRetry" class="primary-btn compact" type="button">再来一曲</button>
+      </div>
+    </dialog>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
